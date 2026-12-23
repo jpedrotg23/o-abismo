@@ -1,59 +1,71 @@
-# O Abismo - Site oficial
+# O Abismo - site oficial
 
-Aplicação estática em React, TypeScript e Vite.
+Aplicação estática em React, TypeScript e Vite. O site institucional apresenta a experiência lançada no Roblox, sua história, sistemas, catálogo e equipe.
 
-## Executar
+## Executar localmente
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run build
 npm run lint
+npm run build
+npm run preview
 ```
 
-## Conteúdo configurável
+O Vite requer Node.js compatível com a versão do projeto. Recomenda-se Node.js 22 LTS ou superior.
 
-### Códigos de recompensa
+## Link oficial do Roblox
 
-Edite `src/data/codes.ts`.
-
-- Adicione cada código com `id`, `code`, `description`, `rewards`, `startsAt` e `expiresAt`.
-- Informe as datas com fuso horário explícito. O estado é derivado automaticamente por `getRewardCodeStatus`; não cadastre um estado manual.
-- Registre recompensas como itens estruturados, sem publicar itens não confirmados.
-- Não publique códigos ou recompensas sem confirmação da equipe.
-
-### Avaliações aprovadas
-
-Edite `src/data/reviews.ts`.
-
-- Adicione somente avaliações revisadas pela equipe.
-- As avaliações não são publicadas automaticamente.
-- Não preencha avaliações fictícias para aumentar conteúdo ou métricas.
-
-### Atualizações
-
-Edite a página de novidades em `src/App.tsx` até que o conteúdo seja transferido para `src/data/updates.ts`.
-
-Somente publique novidades confirmadas pela equipe.
-
-### Link público do Roblox
-
-Edite `src/config/publicConfig.ts` e preencha `robloxGameUrl` com uma URL no formato:
+Edite `src/config/publicConfig.ts` e configure `robloxGameUrl` com o endereço oficial no formato:
 
 ```text
-https://www.roblox.com/games/PLACE_ID/NOME-DO-JOGO
+https://www.roblox.com/share?code=d18b76b0a8c5244b8becb9681ac03975&type=ExperienceDetails&stamp=1798034467079
 ```
 
-O campo deve permanecer vazio até receber o link oficial confirmado. Não use IDs de teste nem links do cliente.
+Todos os botões da interface usam essa única configuração central.
 
-### Formulário de feedback
+## Códigos de recompensa
 
-Edite `src/config/publicConfig.ts` e preencha `feedbackFormUrl` com o link público do Google Forms criado pela equipe.
+Os códigos ficam em `src/data/codes.ts`. Preserve `id`, `code`, `rewards`, `startsAt` e `expiresAt` já cadastrados.
 
-O campo vazio mantém uma orientação neutra sem criar links quebrados. O envio não possui backend próprio; dúvidas, avaliações, sugestões e bugs devem ser recebidos pelo formulário externo.
+- Datas usam fuso horário explícito.
+- O status ativo, futuro ou expirado é calculado automaticamente.
+- O resgate continua ocorrendo dentro do jogo.
+- Não cadastre recompensas ou códigos sem confirmação da equipe.
+
+## Novidades
+
+A página de novidades é mantida em `src/App.tsx` com uma apresentação neutra quando não houver publicações aprovadas. Não publique atualizações fictícias.
+
+## Conteúdo e Lore
+
+Edite `src/App.tsx` para os textos institucionais da Home, do jogo e da página História. Os dados estruturados ficam em `src/data/`.
+
+Não publique spoilers dos capítulos finais, identidades misteriosas não confirmadas publicamente ou mecânicas planejadas como recursos já disponíveis.
 
 ## Assets
 
-Os assets ativos estão em `public/assets/`. O manifesto em `public/assets/manifest.json` registra o tipo e a utilização.
+Os assets ativos do jogo estão em `src/assets/o-abismo-assets/` e são referenciados por `src/assets.ts`.
 
-As imagens SVG atuais são conceitos provisórios. Não substituem artes raster promocionais finais até serem efetivamente geradas e entregues na pasta pública em PNG ou WebP.
+Os ícones do Guia de Itens são espadas simples do Lucide e não dependem de imagens individuais. A Galeria mantém somente chefes, criaturas, companheiros, montarias e imagens reais da cidade e dos caminhos.
+
+O arquivo `public/assets/manifest.json` registra a utilização dos assets públicos. Não substitua imagens de jogo por arte generativa ou ilustrativa improvisada.
+
+## Cloudflare Pages
+
+Use esta configuração ao conectar o repositório:
+
+| Configuração | Valor |
+| --- | --- |
+| Framework | React (Vite) |
+| Branch de produção | `main` |
+| Root directory | `/` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+
+O projeto não usa backend, banco de dados, Workers ou Functions. O arquivo `public/_redirects` envia somente as rotas antigas para destinos úteis:
+
+- `/camadas` -> `/#camadas`
+- `/camadas/` -> `/#camadas`
+- `/comunidade` -> `/como-jogar`
+- `/comunidade/` -> `/como-jogar`

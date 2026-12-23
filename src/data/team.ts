@@ -14,7 +14,7 @@ export const team: TeamMember[] = [
   {
     displayName: 'jota720',
     username: 'joaotg_23',
-    role: 'Sócio • Desenvolvedor',
+    role: 'ADM / DEV',
     bio: 'Sócio desenvolvedor de O Abismo.',
     robloxProfileUrl: 'https://www.roblox.com/pt/users/1427306348/profile',
     avatarUrl: joaoAvatar,
@@ -22,7 +22,7 @@ export const team: TeamMember[] = [
   {
     displayName: 'bibbiz',
     username: 'LUIZINXDHX',
-    role: 'Sócio • Desenvolvedor',
+    role: 'ADM / DEV',
     bio: 'Sócio desenvolvedor de O Abismo.',
     robloxProfileUrl: 'https://www.roblox.com/pt/users/2440189514/profile',
     avatarUrl: luizAvatar,

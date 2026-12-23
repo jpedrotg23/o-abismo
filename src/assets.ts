@@ -12,11 +12,6 @@ import nucleo from './assets/o-abismo-assets/nucleo-abissal.jpeg'
 import cidade from './assets/o-abismo-assets/cidade-noturna.jpeg'
 import industria from './assets/o-abismo-assets/caminho-industria.jpeg'
 import fazenda from './assets/o-abismo-assets/caminho-fazenda.jpeg'
-import martelo from './assets/o-abismo-assets/martelo-terremoto.jpeg'
-import lamina from './assets/o-abismo-assets/lamina-aurora-ignea.jpeg'
-import arco from './assets/o-abismo-assets/arco-tempestade.jpeg'
-import lanca from './assets/o-abismo-assets/lanca-mare-gelida.jpeg'
-import punhos from './assets/o-abismo-assets/punhos-do-vazio.jpeg'
 import musguinho from './assets/o-abismo-assets/musguinho.webp'
 import brasinha from './assets/o-abismo-assets/brasinha.webp'
 import lumiposa from './assets/o-abismo-assets/lumiposa.jpeg'
@@ -42,7 +37,6 @@ import sentinela from './assets/o-abismo-assets/sentinela-antiga.jpeg'
 import vulto from './assets/o-abismo-assets/vulto-noturno.jpeg'
 import rastejo from './assets/o-abismo-assets/rastejo-da-noite.jpeg'
 import updates from './assets/o-abismo-assets/updates-cover.jpeg'
-import community from './assets/o-abismo-assets/community-cover.jpeg'
 import catalog from './assets/o-abismo-assets/catalog-cover.jpeg'
 import howToPlay from './assets/o-abismo-assets/how-to-play-cover.jpeg'
 import controls from './assets/o-abismo-assets/controls-cover.jpeg'
@@ -51,9 +45,8 @@ export const art = {
   hero, cidade, industria, fazenda,
   layers: [camada1, camada2, camada3, camada4, camada5],
   bosses: [guardiao, serpe, colosso, leviata, nucleo],
-  weapons: { martelo, lamina, arco, lanca, punhos },
   companions: { musguinho, brasinha, lumiposa },
   mounts: { baio, tordilho, alazao, malhado, corcelMeiaNoite, pintado, corcelFerro, corcelRunico, sombra },
   creatures: { rastejador, cascaDura, espreitador, lumivoro, brumoso, farolete, enguia, mordente, piscante, sentinela, vulto, rastejo },
-  covers: { updates, community, catalog, howToPlay, controls },
+  covers: { updates, catalog, howToPlay, controls },
 }

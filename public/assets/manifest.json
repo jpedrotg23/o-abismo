@@ -1,20 +1,7 @@
 {
   "assets": [
-    {"file":"hero-o-abismo.svg","category":"hero","format":"SVG","dimensions":"1920x1080","usage":"Home","type":"arte conceitual vetorial provisória","status":"raster promocional pendente"},
-    {"file":"camada-1.svg","category":"layers","format":"SVG","dimensions":"800x600","usage":"Home e Camadas","type":"arte conceitual vetorial"},
-    {"file":"camada-2.svg","category":"layers","format":"SVG","dimensions":"800x600","usage":"Home e Camadas","type":"arte conceitual vetorial"},
-    {"file":"camada-3.svg","category":"layers","format":"SVG","dimensions":"800x600","usage":"Home e Camadas","type":"arte conceitual vetorial"},
-    {"file":"camada-4.svg","category":"layers","format":"SVG","dimensions":"800x600","usage":"Home e Camadas","type":"arte conceitual vetorial"},
-    {"file":"camada-5.svg","category":"layers","format":"SVG","dimensions":"800x600","usage":"Home e Camadas","type":"arte conceitual vetorial"},
-    {"file":"guardiao.svg","category":"bosses","format":"SVG","dimensions":"800x800","usage":"Camadas e Home","type":"arte conceitual vetorial"},
-    {"file":"serpe.svg","category":"bosses","format":"SVG","dimensions":"800x800","usage":"Camadas","type":"arte conceitual vetorial"},
-    {"file":"colosso.svg","category":"bosses","format":"SVG","dimensions":"800x800","usage":"Camadas","type":"arte conceitual vetorial"},
-    {"file":"leviata.svg","category":"bosses","format":"SVG","dimensions":"800x800","usage":"Camadas","type":"arte conceitual vetorial"},
-    {"file":"nucleo.svg","category":"bosses","format":"SVG","dimensions":"800x800","usage":"Camadas","type":"arte conceitual vetorial"},
-    {"file":"musgo.svg","category":"companions","format":"SVG","dimensions":"500x500","usage":"Home","type":"arte conceitual vetorial"},
-    {"file":"brasa.svg","category":"companions","format":"SVG","dimensions":"500x500","usage":"Home","type":"arte conceitual vetorial"},
-    {"file":"luz.svg","category":"companions","format":"SVG","dimensions":"500x500","usage":"Home","type":"arte conceitual vetorial"},
-    {"file":"industria.svg","category":"paths","format":"SVG","dimensions":"800x500","usage":"Home","type":"arte conceitual vetorial"},
-    {"file":"fazenda.svg","category":"paths","format":"SVG","dimensions":"800x500","usage":"Home","type":"arte conceitual vetorial"}
+    {"file":"hero/hero-o-abismo.jpeg","category":"hero","format":"JPEG","usage":"Home e Open Graph","type":"arte raster aprovada","status":"ativa"},
+    {"file":"paths/industria.svg","category":"paths","format":"SVG","usage":"Home","type":"conceito visual aprovado","status":"ativa"},
+    {"file":"paths/fazenda.svg","category":"paths","format":"SVG","usage":"Home","type":"conceito visual aprovado","status":"ativa"}
   ]
 }

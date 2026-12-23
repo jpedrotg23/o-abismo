@@ -1,5 +1,3 @@
-import { art } from '../assets'
-
 export type CatalogItem = {
   name: string
   category: string
@@ -8,7 +6,6 @@ export type CatalogItem = {
   layer?: string
   origin?: string
   description: string
-  image?: string
 }
 
 export const rarityColors: Record<CatalogItem['rarity'], string> = {
@@ -16,11 +13,11 @@ export const rarityColors: Record<CatalogItem['rarity'], string> = {
 }
 
 export const items: CatalogItem[] = [
-  { name: 'Martelo do Terremoto', category: 'Armas', rarity: 'Lendário', path: 'Indústria', layer: 'Camada 3', description: 'Arma lendária de dano em área associado a energia sísmica.', image: art.weapons.martelo },
-  { name: 'Lâmina da Aurora Ígnea', category: 'Armas', rarity: 'Lendário', path: 'Indústria', layer: 'Camada 5', description: 'Arma lendária com onda de fogo.', image: art.weapons.lamina },
-  { name: 'Arco da Tempestade', category: 'Armas', rarity: 'Lendário', path: 'Fazenda', description: 'Ataques elétricos capazes de atingir até quatro alvos.', image: art.weapons.arco },
-  { name: 'Lança da Maré Gélida', category: 'Armas', rarity: 'Lendário', path: 'Fazenda', layer: 'Camada 4', description: 'Arma lendária que aplica lentidão.', image: art.weapons.lanca },
-  { name: 'Punhos do Vazio', category: 'Armas', rarity: 'Mítico', description: 'Manoplas míticas com atração de alvos e roubo de vida.', image: art.weapons.punhos },
+  { name: 'Martelo do Terremoto', category: 'Armas', rarity: 'Lendário', path: 'Indústria', layer: 'Camada 3', description: 'Arma lendária de dano em área associado a energia sísmica.' },
+  { name: 'Lâmina da Aurora Ígnea', category: 'Armas', rarity: 'Lendário', path: 'Indústria', layer: 'Camada 5', description: 'Arma lendária com onda de fogo.' },
+  { name: 'Arco da Tempestade', category: 'Armas', rarity: 'Lendário', path: 'Fazenda', description: 'Ataques elétricos capazes de atingir até quatro alvos.' },
+  { name: 'Lança da Maré Gélida', category: 'Armas', rarity: 'Lendário', path: 'Fazenda', layer: 'Camada 4', description: 'Arma lendária que aplica lentidão.' },
+  { name: 'Punhos do Vazio', category: 'Armas', rarity: 'Mítico', description: 'Manoplas míticas com atração de alvos e roubo de vida.' },
   { name: 'Martelo Abissal V', category: 'Armas', rarity: 'Épico', path: 'Indústria', description: 'Arma da linha de martelos abissais.' },
   { name: 'Espada das Marés V', category: 'Armas', rarity: 'Raro', path: 'Fazenda', description: 'Espada da linha das Marés.' },
   { name: 'Fragmento do Guardião', category: 'Materiais', rarity: 'Raro', layer: 'Camada 1', description: 'Material conhecido obtido em relação ao Guardião de Calcário.' },

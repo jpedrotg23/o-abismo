@@ -1,28 +1,48 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BrowserRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { ChevronRight, Menu, Search, Shield, Sword, X } from 'lucide-react'
+import { ChevronRight, Menu, Search, Shield, Sword, X, Copy, Check, AlertCircle, ExternalLink, LoaderCircle } from 'lucide-react'
 import { controls, layers } from './data/game'
 import { items, rarityColors, type CatalogItem } from './data/items'
 import { publicConfig } from './config'
 import { getRewardCodeStatus, rewardCodes, type RewardCode, type RewardCodeStatus } from './data/codes'
 import { faqItems } from './data/faq'
-import { reviews } from './data/reviews'
-import { Copy, Check, AlertCircle, ExternalLink, Star, LoaderCircle } from 'lucide-react'
 import { art } from './assets'
 import { team } from './data/team'
 import './App.css'
 
+const GALLERY_ZOOM_LEVELS = [1, 1.5, 2, 2.5, 3]
+
 function ScrollTop() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) {
+      window.requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView())
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [pathname, hash])
   return null
+}
+
+function PlayNowLink({ className = 'button', text = 'Jogar agora', icon = true }: { className?: string; text?: string; icon?: boolean }) {
+  return (
+    <a
+      className={className}
+      href={publicConfig.robloxGameUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${text} no Roblox`}
+    >
+      {text}{icon && <ChevronRight />}
+    </a>
+  )
 }
 
 function Header() {
   const [open, setOpen] = useState(false)
   const links = [
-    ['/', 'Início'], ['/jogo', 'O jogo'], ['/camadas', 'Camadas'], ['/guia', 'Guia de itens'],
-    ['/como-jogar', 'Como jogar'], ['/controles', 'Controles'], ['/galeria', 'Galeria'], ['/codigos', 'Códigos'], ['/novidades', 'Novidades'], ['/comunidade', 'Comunidade'], ['/desenvolvedores', 'Equipe'],
+    ['/', 'Início'], ['/jogo', 'O jogo'], ['/historia', 'História'], ['/guia', 'Guia de itens'],
+    ['/como-jogar', 'Como jogar'], ['/controles', 'Controles'], ['/galeria', 'Galeria'], ['/codigos', 'Códigos'], ['/novidades', 'Novidades'], ['/desenvolvedores', 'Equipe'],
   ]
   return (
     <header className="site-header">
@@ -35,9 +55,7 @@ function Header() {
       <nav className={open ? 'main-nav open' : 'main-nav'} aria-label="Navegação principal">
         {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}>{label}</NavLink>)}
       </nav>
-      {publicConfig.robloxGameUrl
-        ? <a className="button button-small header-play" href={publicConfig.robloxGameUrl} target="_blank" rel="noopener noreferrer">Jogar agora</a>
-        : <span className="header-play status-pill">Em preparação</span>}
+      <PlayNowLink className="button button-small header-play" text="Jogar agora" icon={false} />
     </header>
   )
 }
@@ -47,7 +65,7 @@ function Footer() {
     <footer>
       <div className="footer-brand"><span className="wordmark-mark" /><strong>O ABISMO</strong><small>RPG de ação e exploração no Roblox</small></div>
       <nav aria-label="Navegação do rodapé">
-        <NavLink to="/jogo">O jogo</NavLink><NavLink to="/camadas">Camadas</NavLink><NavLink to="/guia">Itens</NavLink>
+        <NavLink to="/jogo">O jogo</NavLink><NavLink to="/historia">História</NavLink><NavLink to="/guia">Itens</NavLink>
         <NavLink to="/como-jogar">Como jogar</NavLink><NavLink to="/novidades">Novidades</NavLink><NavLink to="/codigos">Códigos</NavLink>
         <NavLink to="/desenvolvedores">Equipe</NavLink>
       </nav>
@@ -78,11 +96,9 @@ function Home() {
         <div className="hero-content">
           <p className="eyebrow">RPG de ação e exploração no Roblox</p>
           <h1>O ABISMO</h1>
-          <p className="hero-description">Desça por cinco camadas de mistérios, enfrente criaturas e chefes poderosos, descubra recursos e evolua seu personagem em uma jornada pelas profundezas.</p>
+          <p className="hero-description">Entre em um mundo subterrâneo marcado por vestígios esquecidos, criaturas perigosas e segredos que só aparecem para quem desce. Explore, lute e construa sua própria história nas profundezas.</p>
           <div className="hero-actions">
-            {publicConfig.robloxGameUrl
-              ? <a className="button" href={publicConfig.robloxGameUrl} target="_blank" rel="noopener noreferrer">Jogar agora <ChevronRight /></a>
-              : <span className="button button-disabled" aria-disabled="true">Em breve <ChevronRight /></span>}
+            <PlayNowLink />
             <NavLink className="button button-secondary" to="/jogo">Conhecer o jogo</NavLink>
           </div>
         </div>
@@ -93,20 +109,36 @@ function Home() {
         <p>Uma aventura subterrânea construída em torno da exploração, do combate e da progressão. Cada descida revela novos terrenos, equipamentos e desafios em equipe ou em solitário.</p>
       </section>
 
-      <section className="section layer-feature">
-        <div className="section-heading"><div><p className="eyebrow">Cinco camadas</p><h2>Explore as profundezas</h2></div><NavLink className="text-link" to="/camadas">Ver todas <ChevronRight /></NavLink></div>
+      <section className="section lore-feature">
+        <div className="lore-feature-copy">
+          <p className="eyebrow">A campanha</p>
+          <h2>A superfície guarda apenas o começo.</h2>
+          <p>Ao longo de 15 capítulos e 19 missões principais, diários deixados no caminho, registros antigos e personagens encontrados nas profundezas conduzem uma história formada por descobertas e perguntas.</p>
+          <NavLink className="text-link" to="/historia">Descobrir a história <ChevronRight /></NavLink>
+        </div>
+        <div className="lore-feature-mark" aria-hidden="true"><span>15</span><small>capítulos</small><b>19</b><small>missões principais</small></div>
+      </section>
+
+      <section className="section layer-feature" id="camadas">
+        <div className="section-heading"><div><p className="eyebrow">Cinco camadas</p><h2>Explore as profundezas</h2></div></div>
         <div className="layer-grid">
-          {layers.map(layer => (
-            <NavLink className="layer-card" key={layer.id} to="/camadas" style={{ '--layer': layer.color } as React.CSSProperties}>
-              <img src={layer.image} alt="" loading="lazy" /><div><span>Profundidade {layer.depth}</span><h3>{layer.name}</h3><small>Nível recomendado {layer.level}</small></div>
-            </NavLink>
+          {[
+            ['Camada 1', 'Terra, arenito e calcário abrigam os primeiros perigos da mineração. O Guardião de Calcário protege a descida.'],
+            ['Camada 2', 'Ardósia e basalto sob escuridão constante; criaturas reagem à luz. Ecoa o desafio da Serpe dos Ecos.'],
+            ['Abismo Luminoso', 'Cristais, ruínas e gases tornam cada avanço mais arriscado. O Colosso da Fenda domina a região.'],
+            ['Fenda Submersa', 'Água, pressão, frio, marés e eletricidade transformam a exploração. O Leviatã Submerso aguarda.'],
+            ['Núcleo do Abismo', 'Cristais de energia e fenômenos gravitacionais cercam o desafio final: o Núcleo Abissal.'],
+          ].map(([name, text], index) => (
+            <article className="layer-card layer-card-text" key={name} style={{ '--layer': layers[index].color } as React.CSSProperties}>
+              <div><span>Profundidade {layers[index].depth}</span><h3>{name}</h3><p>{text}</p></div>
+            </article>
           ))}
         </div>
       </section>
 
       <section className="boss-feature section">
         <div className="boss-art"><img src={art.bosses[0]} alt="Guardião de Calcário" loading="lazy" /></div>
-        <div className="boss-copy"><p className="eyebrow">Armas, chefes e descoberta</p><h2>Prepare-se para os chefes</h2><p>Cada arena representa uma conquista dentro da jornada pelas camadas. Estude o ambiente, reúna recursos e avance preparado.</p><NavLink className="text-link" to="/camadas">Conhecer as arenas <ChevronRight /></NavLink></div>
+        <div className="boss-copy"><p className="eyebrow">Armas, chefes e descoberta</p><h2>Prepare-se para os chefes</h2><p>Cada arena representa uma conquista dentro da jornada pelas camadas. Estude o ambiente, reúna recursos e avance preparado.</p></div>
       </section>
 
       <section className="journey section">
@@ -130,7 +162,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="final-cta"><p className="eyebrow">A jornada aguarda</p><h2>Conheça O Abismo</h2><NavLink className="button" to="/jogo">Começar a explorar</NavLink></section>
+      <section className="final-cta"><p className="eyebrow">A jornada aguarda</p><h2>Conheça O Abismo</h2><PlayNowLink /></section>
     </main>
   )
 }
@@ -138,41 +170,51 @@ function Home() {
 function GamePage() {
   return <Page title="O jogo" eyebrow="RPG de ação e exploração">
     <section className="game-overview section">
-      <div className="game-lead"><h2>Uma jornada pelas profundezas</h2><p>Explore um mundo subterrâneo formado por cinco camadas, cada uma com novos terrenos, criaturas, recursos e chefes. Evolua seu personagem através de combate, mineração, equipamentos e habilidades.</p></div>
-      <div className="stats-row"><div><strong>35</strong><span>Câmaras</span></div><div><strong>5</strong><span>Arenas de chefes</span></div><div><strong>19</strong><span>Missões principais</span></div></div>
+      <div className="game-lead"><h2>Uma jornada pelas profundezas</h2><p>Explore um mundo subterrâneo formado por cinco camadas, 35 câmaras e cinco arenas de chefes. Evolua seu personagem por combate, mineração, equipamentos e poderes dos núcleos.</p></div>
+      <div className="stats-row"><div><strong>5</strong><span>Camadas</span></div><div><strong>35</strong><span>Câmaras</span></div><div><strong>5</strong><span>Arenas</span></div><div><strong>19</strong><span>Missões</span></div><div><strong>15</strong><span>Capítulos</span></div></div>
     </section>
     <section className="world-banner section"><img src={art.cidade} alt="Cidade noturna na superfície de O Abismo" loading="lazy" /><div><p className="eyebrow">A superfície</p><h2>A cidade prepara a próxima descida</h2></div></section>
     <section className="feature-strip section">
       {[
-        ['Exploração subterrânea', 'Atravesse cinco ambientes com perigos, recursos e descobertas próprias.'],
-        ['Combate e chefes', 'Enfrente criaturas e prepare-se para encontros em arenas distintas.'],
-        ['Equipamentos', 'Evolua armas, armaduras e acessórios com raridades diferentes.'],
-        ['Indústria e Fazenda', 'Combine caminhos complementares de fabricação e cultivo.'],
-        ['Sozinho ou em grupo', 'Explore em sua própria jornada ou ao lado de outros jogadores.'],
+        ['Exploração', 'Atravesse cinco ambientes subterrâneos com terrenos, criaturas, recursos, ruínas e desafios distintos.'],
+        ['Combate', 'Enfrente criaturas e chefes com armas, habilidades e poderes dos núcleos.'],
+        ['Progressão', 'Desenvolva atributos, domínio de armas, habilidades e equipamentos.'],
+        ['Mineração e fabricação', 'Colete materiais, minera recursos e utilize estruturas para avançar.'],
+        ['Indústria e Fazenda', 'Combine produção, processamento, cultivo e obtenção de recursos como caminhos complementares.'],
+        ['Multiplayer e colecionáveis', 'Explore em grupo, enfrente desafios PvP e descubra companheiros e montarias.'],
+        ['Campanha', 'Siga uma narrativa própria em 15 capítulos e 19 missões principais.'],
       ].map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}
     </section>
+    <section className="section campaign-summary">
+      <p className="eyebrow">A história</p>
+      <h2>Uma campanha construída pelas descobertas</h2>
+      <p>Os 15 capítulos seguem vestígios deixados por Nyra, Tomé e outros personagens. Diários, registros e cutscenes conectam pistas aos acontecimentos das profundezas sem revelar antecipadamente seus maiores mistérios.</p>
+      <NavLink className="text-link" to="/historia">Ler a apresentação da história <ChevronRight /></NavLink>
+    </section>
+    <section className="section game-final-cta"><div><p className="eyebrow">Comece a explorar</p><h2>O Abismo está aberto.</h2></div><PlayNowLink /></section>
   </Page>
 }
 
-function LayersPage() {
-  return <Page title="Camadas" eyebrow="A descida">
-    <div className="layers-page section">{layers.map(layer => (
-      <article className="layer-detail" key={layer.id} style={{ '--layer': layer.color } as React.CSSProperties}>
-        <img src={layer.image} alt={`Arte conceitual de ${layer.name}`} loading="lazy" />
-        <div className="layer-detail-copy">
-          <p className="eyebrow">Profundidade {layer.depth}</p><h2>{layer.name}</h2>
-          <div className="level-line"><span>Nível recomendado</span><strong>{layer.level}</strong></div>
-          <dl>
-            <div><dt>Terrenos</dt><dd>{layer.terrains.join(', ')}</dd></div>
-            <div><dt>Criaturas</dt><dd>{layer.creatures.join(', ')}</dd></div>
-            <div><dt>Chefe</dt><dd>{layer.boss}</dd></div>
-            <div><dt>Perigos</dt><dd>{layer.dangers.join(', ')}</dd></div>
-            {layer.chests && <div><dt>Baús</dt><dd>{layer.chests}</dd></div>}
-            {layer.npc && <div><dt>NPC</dt><dd>{layer.npc}</dd></div>}
-          </dl>
-        </div>
-      </article>
-    ))}</div>
+function HistoryPage() {
+  return <Page title="História" eyebrow="Os registros do Abismo" cover={art.covers.howToPlay}>
+    <section className="history-intro section">
+      <div><p className="eyebrow">A superfície é apenas o começo</p><h2>O que vive abaixo deixou sinais acima.</h2></div>
+      <p>O Abismo é formado por cinco camadas, câmaras esquecidas, criaturas, ruínas e registros que sobreviveram ao tempo. Mas cada região preserva apenas parte de uma história muito maior.</p>
+    </section>
+    <section className="history-story section">
+      <article><p className="eyebrow">Diários e vestígios</p><h2>Nyra deixou um caminho de registros.</h2><p>Os diários de Tomé aparecem ao longo da jornada como pistas narrativas. Eles não contam tudo de uma vez: seus fragmentos ajudam a aproximar o jogador de acontecimentos antigos e de personagens que ainda têm um papel no presente.</p></article>
+      <article><p className="eyebrow">Uma história por conexões</p><h2>Quem permanece entre as profundezas?</h2><p>Nyra, Lia Ramalho, Cascalho, Margarida, O Velho da Colina, O Arquivista do Conselho, Oskar Vell e Wren fazem parte de uma rede de relações espalhada pelo mundo. Os Remnants, as Sentinelas Ocos e os Afogados de Sal são vestígios de histórias que precisam ser descobertas no percurso.</p></article>
+      <article><p className="eyebrow">O Velho da Colina</p><h2>Conhecimento encontrado fora do caminho</h2><p>Antigo mestre dos núcleos, ele vive em uma colina escondida na floresta. O jogador pode encontrá-lo e aprender sobre os poderes que acompanham a descida, enquanto outros segredos permanecem preservados pela jornada.</p></article>
+    </section>
+    <section className="history-campaign section">
+      <div><p className="eyebrow">Uma campanha de descobertas</p><h2>15 capítulos. 19 missões principais.</h2></div>
+      <p>Diálogos, registros, acontecimentos e cenas automáticas apresentam a campanha pouco a pouco. Cada descoberta aproxima o jogador de novas respostas, mas também abre perguntas que só podem ser resolvidas explorando o mundo.</p>
+    </section>
+    <section className="final-cta">
+      <p className="eyebrow">A próxima pista pode estar na próxima descida</p>
+      <h2>Entre no Abismo</h2>
+      <PlayNowLink />
+    </section>
   </Page>
 }
 
@@ -204,7 +246,7 @@ function ItemGuide() {
       <p className="results-count">{filtered.length} {filtered.length === 1 ? 'item encontrado' : 'itens encontrados'}</p>
       {filtered.length ? <div className="item-grid">{filtered.map(item => (
         <article className="item-card" key={item.name} style={{ '--rarity': rarityColors[item.rarity] } as React.CSSProperties}>
-          <div className="item-icon">{item.image ? <img src={item.image} alt={item.name} loading="lazy" /> : <Sword />}</div><div className="item-card-body"><div><span>{item.category}</span><small>{item.rarity}</small></div><h3>{item.name}</h3><p>{item.description}</p>{item.path && <b>{item.path}</b>}{item.layer && <b>{item.layer}</b>}</div>
+          <div className="item-icon"><Sword /></div><div className="item-card-body"><div><span>{item.category}</span><small>{item.rarity}</small></div><h3>{item.name}</h3><p>{item.description}</p>{item.path && <b>{item.path}</b>}{item.layer && <b>{item.layer}</b>}</div>
         </article>
       ))}</div> : <div className="empty-state"><Search /><h2>Nenhum item encontrado</h2><p>Tente ajustar a pesquisa ou remover um filtro.</p><button className="button button-secondary" onClick={() => { setQuery(''); setCategory('Todas'); setRarity('Todas'); setPath('Todos'); setLayer('Todas') }}>Limpar filtros</button></div>}
     </section>
@@ -218,6 +260,15 @@ function HowToPlay() {
       <aside><h2>Dicas importantes</h2><ul><li>O barulho da mineração atrai criaturas.</li><li>Algumas criaturas reagem à luz.</li><li>A morte no Abismo pode fazer minérios e materiais de chefes caírem.</li><li>Armas e armaduras permanecem com o jogador.</li><li>Jogadores abaixo do nível 20 possuem proteção contra PvP.</li></ul></aside>
     </section>
     <section className="progression section"><p className="eyebrow">Progressão</p><h2>Construa seu personagem</h2><div className="progression-grid"><article><strong>70</strong><h3>Nível máximo</h3></article><article><h3>Atributos</h3><p>Força, Agilidade e Vida.</p></article><article><h3>Árvore de habilidades</h3><p>Combatente, Explorador e Minerador.</p></article><article><h3>Domínio</h3><p>Progressão por tipo de arma.</p></article><article><h3>Ascensão</h3><p>Bônus de experiência.</p></article></div></section>
+    <section className="section faq-section">
+      <div className="section-heading"><div><p className="eyebrow">Perguntas rápidas</p><h2>Dúvidas comuns</h2></div></div>
+      <div className="faq-list">{faqItems.map((item, index) => (
+        <details key={item.question} open={index === 0}>
+          <summary>{item.question}</summary>
+          <p>{item.answer}</p>
+        </details>
+      ))}</div>
+    </section>
   </Page>
 }
 
@@ -227,7 +278,7 @@ function ControlsPage() {
       <div><p className="eyebrow">PC</p><h2>Teclado e mouse</h2><div className="controls-grid">{controls.pc.map(([key, action]) => <div key={key}><kbd>{key}</kbd><span>{action}</span></div>)}</div></div>
       <aside><p className="eyebrow">Montarias</p><h2>Apito de Montaria</h2><p>Use o apito para chamar e interagir com sua montaria. A posição exata dos controles pode variar conforme o dispositivo e as configurações do Roblox.</p></aside>
     </section>
-    <section className="section platform-grid"><article><p className="eyebrow">Celular e tablet</p><h2>Controles pela tela</h2><p>Joystick, botões padrão do Roblox, corrida, luz, esquiva, ataque pesado, bloqueio, alvo, troca de alvo, núcleos equipados e interação por toque.</p><small>Guia visual simplificado; não representa posições arbitrárias da interface.</small></article><article><p className="eyebrow">Gamepad</p><h2>Compatibilidade não confirmada</h2><p>Não há botão dedicado confirmado para correr ou para a lanterna, e algumas funções dependem dos menus da interface.</p></article></section>
+    <section className="section platform-grid"><article><p className="eyebrow">Celular e tablet</p><h2>Controles pela tela</h2><p>Joystick, botões padrão do Roblox, corrida, luz, esquiva, ataque pesado, bloqueio, alvo, troca de alvo, núcleos equipados e interação por toque.</p><small>Guia visual simplificado; não representa posições arbitrárias da interface.</small></article></section>
   </Page>
 }
 
@@ -394,12 +445,127 @@ function DevelopersPage() {
   </Page>
 }
 
+type GalleryLightboxItem = {
+  name: string
+  image: string
+  collection: string
+}
+
+function GalleryLightbox({ items, initialIndex, onClose }: { items: GalleryLightboxItem[]; initialIndex: number; onClose: () => void }) {
+  const [index, setIndex] = useState(initialIndex)
+  const [zoomIndex, setZoomIndex] = useState(0)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const zoom = GALLERY_ZOOM_LEVELS[zoomIndex]
+  const item = items[index]
+
+  const move = (direction: number) => {
+    setIndex(current => (current + direction + items.length) % items.length)
+    setZoomIndex(0)
+  }
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+        return
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        setIndex(current => (current - 1 + items.length) % items.length)
+        setZoomIndex(0)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        setIndex(current => (current + 1) % items.length)
+        setZoomIndex(0)
+      } else if (event.key === '+' || event.key === '=') {
+        event.preventDefault()
+        setZoomIndex(current => Math.min(current + 1, GALLERY_ZOOM_LEVELS.length - 1))
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault()
+        setZoomIndex(current => Math.max(current - 1, 0))
+      } else if (event.key === '0') {
+        event.preventDefault()
+        setZoomIndex(0)
+      } else if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'))
+        if (!focusable.length) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first.focus()
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [items.length, onClose])
+
+  return (
+    <div
+      className="gallery-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Visualizador da imagem ${item.name}`}
+      onMouseDown={event => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className="lightbox-panel" ref={dialogRef}>
+        <header className="lightbox-header">
+          <div>
+            <small>{item.collection}</small>
+            <h2>{item.name}</h2>
+          </div>
+          <button ref={closeRef} className="lightbox-icon-button lightbox-close" type="button" onClick={onClose} aria-label="Fechar visualizador">
+            <X />
+          </button>
+        </header>
+        <div className="lightbox-stage">
+          <button className="lightbox-nav lightbox-prev" type="button" onClick={() => move(-1)} aria-label="Imagem anterior">
+            <ChevronRight className="rotate-icon" />
+          </button>
+          <div className="lightbox-image-wrap">
+            <img
+              className="lightbox-image"
+              src={item.image}
+              alt={item.name}
+              style={{ transform: `scale(${zoom})` }}
+            />
+          </div>
+          <button className="lightbox-nav lightbox-next" type="button" onClick={() => move(1)} aria-label="Próxima imagem">
+            <ChevronRight />
+          </button>
+        </div>
+        <footer className="lightbox-controls">
+          <span className="lightbox-counter">{index + 1} / {items.length}</span>
+          <div className="lightbox-zoom">
+            <button type="button" onClick={() => setZoomIndex(current => Math.max(current - 1, 0))} disabled={zoomIndex === 0} aria-label="Diminuir zoom">-</button>
+            <button type="button" onClick={() => setZoomIndex(0)} aria-label="Restaurar zoom">1x</button>
+            <button type="button" onClick={() => setZoomIndex(current => Math.min(current + 1, GALLERY_ZOOM_LEVELS.length - 1))} disabled={zoomIndex === GALLERY_ZOOM_LEVELS.length - 1} aria-label="Aumentar zoom">+</button>
+            <span>{zoom}x</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+  )
+}
+
 function GalleryPage() {
-  const groups = [
-    { title: 'Mundo e camadas', items: [
-      ['Camada 1', art.layers[0]], ['Camada 2', art.layers[1]], ['Abismo Luminoso', art.layers[2]],
-      ['Fenda Submersa', art.layers[3]], ['Núcleo do Abismo', art.layers[4]],
-    ] },
+  const groups = useMemo(() => [
     { title: 'Chefes', items: [
       ['Guardião de Calcário', art.bosses[0]], ['Serpe dos Ecos', art.bosses[1]], ['Colosso da Fenda', art.bosses[2]],
       ['Leviatã Submerso', art.bosses[3]], ['Núcleo Abissal', art.bosses[4]],
@@ -409,10 +575,6 @@ function GalleryPage() {
       ['Lumívoro', art.creatures.lumivoro], ['Brumoso', art.creatures.brumoso], ['Farolete', art.creatures.farolete],
       ['Enguia Voltaica', art.creatures.enguia], ['Mordente', art.creatures.mordente], ['Piscante', art.creatures.piscante],
       ['Sentinela Antiga', art.creatures.sentinela], ['Vulto Noturno', art.creatures.vulto], ['Rastejo da Noite', art.creatures.rastejo],
-    ] },
-    { title: 'Armas', items: [
-      ['Martelo do Terremoto', art.weapons.martelo], ['Lâmina da Aurora Ígnea', art.weapons.lamina],
-      ['Arco da Tempestade', art.weapons.arco], ['Lança da Maré Gélida', art.weapons.lanca], ['Punhos do Vazio', art.weapons.punhos],
     ] },
     { title: 'Companheiros', items: [
       ['Musguinho', art.companions.musguinho], ['Brasinha', art.companions.brasinha], ['Lumiposa', art.companions.lumiposa],
@@ -426,61 +588,48 @@ function GalleryPage() {
     { title: 'Cidade e caminhos', items: [
       ['Cidade Noturna', art.cidade], ['Caminho da Indústria', art.industria], ['Caminho da Fazenda', art.fazenda],
     ] },
-  ]
+  ], [])
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const lightboxItems = useMemo(() => groups.flatMap(group =>
+    group.items.map(([name, image]) => ({ name, image, collection: group.title }))
+  ), [groups])
+
   return <Page title="Galeria" eyebrow="Artes oficiais">
     {groups.map(group => <section className="gallery-section section" key={group.title}>
       <div className="section-heading"><div><p className="eyebrow">Coleção</p><h2>{group.title}</h2></div></div>
       <div className={`gallery-grid gallery-${group.items.length}`}>
-        {group.items.map(([name, image]) => <article className="gallery-card" key={name}>
-          <img src={image} alt={name} loading="lazy" /><div><h3>{name}</h3></div>
-        </article>)}
+        {group.items.map(([name, image]) => {
+          const itemIndex = lightboxItems.findIndex(item => item.name === name)
+          return (
+            <article className="gallery-card" key={name}>
+              <button
+                className="gallery-card-button"
+                type="button"
+                aria-label={`Ampliar ${name}`}
+                onClick={event => {
+                  lastTriggerRef.current = event.currentTarget
+                  setActiveIndex(itemIndex)
+                }}
+              >
+                <img src={image} alt={name} loading="lazy" />
+                <span><h3>{name}</h3></span>
+              </button>
+            </article>
+          )
+        })}
       </div>
     </section>)}
-  </Page>
-}
-
-function CommunityPage() {
-  const feedbackActions = [
-    { title: 'Enviar uma dúvida', description: 'Pergunte à equipe sobre o jogo ou a jornada.' },
-    { title: 'Avaliar a experiência', description: 'Compartilhe sua opinião sobre O Abismo.' },
-    { title: 'Enviar sugestão', description: 'Envie comentários e propostas para melhorias.' },
-    { title: 'Reportar um bug', description: 'Informe o problema, a plataforma e os passos para reproduzi-lo.' },
-  ]
-
-  return <Page title="Comunidade e Feedback" eyebrow="Dúvidas e contato" cover={art.covers.community}>
-    <section className="section faq-section">
-      <div className="section-heading"><div><p className="eyebrow">Perguntas frequentes</p><h2>Dúvidas sobre o jogo</h2></div></div>
-      <div className="faq-list">{faqItems.map((item, index) => (
-        <details key={item.question} open={index === 0}>
-          <summary>{item.question}</summary>
-          <p>{item.answer}</p>
-        </details>
-      ))}</div>
-      {publicConfig.feedbackFormUrl
-        ? <a className="text-link faq-contact" href={publicConfig.feedbackFormUrl} target="_blank" rel="noopener noreferrer">Não encontrou sua resposta? Envie sua dúvida <ExternalLink /></a>
-        : <p className="faq-contact neutral-contact">Não encontrou sua resposta? Configure o endereço do formulário oficial da equipe para receber dúvidas.</p>}
-    </section>
-    <section className="section review-section">
-      <div className="section-heading"><div><p className="eyebrow">Avaliações</p><h2>Opiniões da comunidade</h2></div></div>
-      {reviews.length ? <div className="review-grid">{reviews.map(review => (
-        <article className="review-card" key={review.id}>
-          <div className="review-stars" aria-label={`${review.rating} de 5 estrelas`}>{[1,2,3,4,5].map(star => <Star key={star} fill={star <= review.rating ? 'currentColor' : 'none'} />)}</div>
-          <p>{review.comment}</p><small>{review.displayName} · {new Date(`${review.publishedAt}T12:00:00`).toLocaleDateString('pt-BR')}</small>
-        </article>
-      ))}</div> : <div className="reviews-empty"><Star /><p>As avaliações aprovadas pela equipe aparecerão nesta área.</p></div>}
-    </section>
-    <section className="section feedback-actions">
-      <div className="section-heading"><div><p className="eyebrow">Envie seu feedback</p><h2>Escolha o assunto</h2></div></div>
-      <div className="feedback-grid">{feedbackActions.map(action => (
-        <article key={action.title}>
-          <h3>{action.title}</h3><p>{action.description}</p>
-          {publicConfig.feedbackFormUrl
-            ? <a className="button button-secondary" href={publicConfig.feedbackFormUrl} target="_blank" rel="noopener noreferrer">Abrir formulário <ExternalLink /></a>
-            : <span className="feedback-neutral">Contato aguardando configuração</span>}
-        </article>
-      ))}</div>
-      <p className="feedback-privacy">Não solicitamos e-mail, telefone, endereço ou idade. O nome de usuário do Roblox é opcional apenas quando necessário para diagnosticar um problema.</p>
-    </section>
+    {activeIndex !== null && (
+      <GalleryLightbox
+        items={lightboxItems}
+        initialIndex={activeIndex}
+        onClose={() => {
+          setActiveIndex(null)
+          window.requestAnimationFrame(() => lastTriggerRef.current?.focus())
+        }}
+      />
+    )}
   </Page>
 }
 
@@ -499,7 +648,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/jogo" element={<GamePage />} />
-        <Route path="/camadas" element={<LayersPage />} />
+        <Route path="/historia" element={<HistoryPage />} />
         <Route path="/guia" element={<ItemGuide />} />
         <Route path="/como-jogar" element={<HowToPlay />} />
         <Route path="/controles" element={<ControlsPage />} />
@@ -507,7 +656,8 @@ function App() {
         <Route path="/codigos" element={<CodesPage />} />
         <Route path="/desenvolvedores" element={<DevelopersPage />} />
         <Route path="/galeria" element={<GalleryPage />} />
-        <Route path="/comunidade" element={<CommunityPage />} />
+        <Route path="/camadas" element={<Navigate to="/#camadas" replace />} />
+        <Route path="/comunidade" element={<Navigate to="/como-jogar" replace />} />
         <Route path="/privacidade" element={<LegalPage kind="privacy" />} />
         <Route path="/termos" element={<LegalPage kind="terms" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
